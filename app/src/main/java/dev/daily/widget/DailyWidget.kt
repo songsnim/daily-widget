@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.ColorFilter
+import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
@@ -293,11 +295,19 @@ private fun Scaled(s: State, flash: String?) {
                 Row(GlanceModifier.fillMaxWidth().height(row * 2 + 4.d)) {
                     TodayList(ctx, s, box, surface, GlanceModifier.defaultWeight().fillMaxHeight())
                     Spacer(GlanceModifier.width(4.d))
-                    // Blue once the day has a journal entry.
+                    // Journal on top (blue once the day has an entry), fleeting note capture below.
                     val written = Journal.get(s.note(Vault.daily(s.day))).isNotEmpty()
-                    Bordered(surface, GlanceModifier.width(38.d).fillMaxHeight(),
-                        open(ctx, JournalSheetActivity::class.java, JournalSheetActivity.DATE, s.day.toString(), s.day)) {
-                        Text("✎", style = TextStyle(color = if (written) BLUE else SUB, fontSize = 16.s, fontWeight = FontWeight.Bold))
+                    Column(GlanceModifier.width(38.d).fillMaxHeight()) {
+                        Bordered(surface, GlanceModifier.fillMaxWidth().defaultWeight(),
+                            open(ctx, JournalSheetActivity::class.java, JournalSheetActivity.DATE, s.day.toString(), s.day)) {
+                            Text("✎", style = TextStyle(color = if (written) BLUE else SUB, fontSize = 16.s, fontWeight = FontWeight.Bold))
+                        }
+                        Spacer(GlanceModifier.height(4.d))
+                        Bordered(surface, GlanceModifier.fillMaxWidth().defaultWeight(),
+                            open(ctx, FleetingSheetActivity::class.java, "", "")) {
+                            Image(ImageProvider(R.drawable.ic_memo), "Fleeting note", GlanceModifier.size(16.d),
+                                colorFilter = ColorFilter.tint(SUB))
+                        }
                     }
                 }
                 Spacer(GlanceModifier.height(4.d))

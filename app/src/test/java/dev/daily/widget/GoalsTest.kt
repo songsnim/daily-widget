@@ -87,6 +87,15 @@ class GoalsTest {
     }
 
     @Test
+    fun fleetingNoteFillsIdeaAndNamesFile() {
+        val template = "---\ncreate: x\n---\n\n### Idea\n\n\n### Links\n\n---"
+        assertEquals("---\ncreate: x\n---\n\n### Idea\n생각\n\n### Links\n\n---", Idea.set(template, "생각"))
+        val now = java.time.LocalDateTime.of(2026, 12, 2, 9, 5, 7)
+        assertEquals("261202 a b.md", FleetingSheetActivity.file(" a/b ", now).name)
+        assertEquals("261202 090507.md", FleetingSheetActivity.file("", now).name)
+    }
+
+    @Test
     fun browsingPeriodsShiftsAndLabels() {
         val d = LocalDate.of(2026, 10, 6)
         assertEquals("2026 Week 38", Period.WEEK.name(Period.WEEK.shift(d, -3)))

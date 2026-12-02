@@ -127,9 +127,9 @@ object Goals : Checklist("Goal", under("Goal"))
 // The "### Todo" section of a daily note: up to three Big3 (scored, pinned on top) and any number of others.
 object Todos : Checklist("Todo", under("Todo"))
 
-// The "### Journal" section of a daily note as free text; set() swaps the section body and leaves the rest alone.
-object Journal {
-    private val section = under("Journal")
+// A "### <heading>" section as free text; set() swaps the section body and leaves the rest alone.
+open class Section(private val heading: String) {
+    private val section = under(heading)
 
     fun get(text: String?): String {
         val lines = text?.lines() ?: return ""
@@ -142,7 +142,7 @@ object Journal {
         val r = section(lines)
         if (r == null) {
             if (lines.last().isNotEmpty()) lines.add("")
-            lines.addAll(listOf("### Journal") + block)
+            lines.addAll(listOf("### $heading") + block)
         } else {
             repeat(r.count()) { lines.removeAt(r.first) }
             lines.addAll(r.first, block)
@@ -150,6 +150,10 @@ object Journal {
         return lines.joinToString("\n")
     }
 }
+
+// The daily note's journal, and a fleeting note's body.
+object Journal : Section("Journal")
+object Idea : Section("Idea")
 
 // Area/Backlog.md: the whole file is the list.
 object Backlog : Checklist("", { lines -> lines.indices })
